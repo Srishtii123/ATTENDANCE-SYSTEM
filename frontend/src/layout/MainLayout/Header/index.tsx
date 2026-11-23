@@ -8,11 +8,11 @@ import { useSelector } from 'store';
 
 
 interface HeaderProps {
- setIsCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   isCollapsed?: boolean;
 }
 
-const Header = ({ isCollapsed, setIsCollapsed}: HeaderProps) => {
+const Header = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
   const theme = useTheme();
   const downLG = useMediaQuery(theme.breakpoints.down('lg'));
   const menu = useSelector((state) => state.menu);

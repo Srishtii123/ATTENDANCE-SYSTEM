@@ -17,7 +17,8 @@ import {
 } from '@ant-design/icons';
 import Webcam from 'react-webcam';
 import attendanceServiceInstance from 'service/Attendance/Service.attendance';
-import './attendanceTerminal.css';
+import './attendanceTerminal.css';                        
+import { useTheme } from '@mui/material/styles';
 
 // MANUAL REQUEST MODAL
 const LegacyManualRequestModal = ({ onClose, defaultEventType }: { onClose: () => void; defaultEventType: 'check_in' | 'check_out' }) => {
@@ -482,7 +483,57 @@ const ManualRequestModal = ({ onClose, defaultEventType }: { onClose: () => void
   );
 };
 
+// const LiveClock = () => {
+//   const [now, setNow] = useState(new Date());
+//   useEffect(() => {
+//     const t = setInterval(() => setNow(new Date()), 1000);
+//     return () => clearInterval(t);
+//   }, []);
+//   const hh = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).replace(/ AM| PM/, '');
+//   const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+//   const ss = String(now.getSeconds()).padStart(2, '0');
+//   const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+//   return (
+//     <div>
+//       <div className="flex items-end gap-2 font-extrabold leading-none tracking-tight">
+//         <span className="text-6xl sm:text-7xl xl:text-8xl">{hh}</span>
+//         <span className="mb-2 text-2xl font-bold text-white/60 sm:text-3xl">{ss}</span>
+//         <span className="mb-2 rounded-lg bg-white/15 px-2 py-0.5 text-sm font-bold">{ampm}</span>
+//       </div>
+//       <div className="mt-2 text-sm text-white/70 sm:text-base">{date}</div>
+//     </div>
+//   );
+// };
+
+const LiveClock = () => {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const h = now.getHours();
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const hh = String(h % 12 || 12).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return (
+    <div>
+      <p className="text-base font-medium text-[var(--mute)] sm:text-lg">{greeting}</p>
+      <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+        <span className="text-[64px] font-bold leading-none tracking-tight sm:text-[88px] xl:text-[104px]">
+          {hh}:{mm}
+        </span>
+        <span className="text-xl font-semibold text-[var(--mute)] sm:text-3xl">{ss}</span>
+        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-500 sm:text-sm">{h >= 12 ? 'PM' : 'AM'}</span>
+      </div>
+      <p className="mt-2 text-sm text-[var(--mute)] sm:text-base">{date}</p>
+    </div>
+  );
+};
+
 const AttendanceMarking = () => {
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [action, setAction] = useState<'check-in' | 'check-out'>('check-in');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -941,8 +992,14 @@ const AttendanceMarking = () => {
     return null;
   };
 
-  const nowLabel = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const isDark = useTheme().palette.mode === 'dark';
+ const themeVars = (
+  isDark
+    ? { '--card': '#171c26', '--soft': '#1e2531', '--line': '#2a3342', '--ink': '#f1f5f9', '--mute': '#94a3b8' }
+    : { '--card': '#ffffff', '--soft': '#f4f7fb', '--line': '#e4e9f1', '--ink': '#0f1b2d', '--mute': '#64748b' }
+) as any;
+  // const nowLabel = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  // const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const terminalState =
     status === 'capturing'
       ? { label: 'Processing', color: 'text-blue-700', dot: 'bg-blue-500', ring: 'border-blue-400', glow: 'shadow-blue-500/40' }
@@ -952,178 +1009,416 @@ const AttendanceMarking = () => {
           ? { label: 'Action needed', color: 'text-red-700', dot: 'bg-red-500', ring: 'border-red-400', glow: 'shadow-red-500/40' }
           : { label: 'Ready', color: 'text-emerald-700', dot: 'bg-emerald-500', ring: 'border-emerald-400', glow: 'shadow-emerald-500/40' };
 
-  return (
-    <div className="attendance-terminal-page relative min-h-[calc(100dvh-120px)] bg-[#f4f7fb] text-slate-900">
-      <div className="attendance-terminal-backdrop pointer-events-none absolute inset-0" />
-      <div className="attendance-terminal-content relative mx-auto flex min-h-0 w-full max-w-[1500px] flex-col gap-4 px-3 py-4 sm:px-5 lg:px-6 lg:py-6">
-        <div className="attendance-terminal-header flex shrink-0 flex-col gap-3 rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.74)] p-3 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between sm:p-5">
-          <div>
-            <div className="mb-1 inline-flex items-center gap-2 rounded-full border border-[#214f45] bg-[rgba(93,202,165,0.12)] px-3 py-1 text-xs font-semibold text-[#6fe2bd] shadow-sm min-[600px]:py-0.5">
-              <span className={`h-2 w-2 rounded-full ${terminalState.dot}`} />
-              {terminalState.label}
-            </div>
-            <h1 className="text-xl font-semibold text-[#f2f2f0] sm:text-2xl min-[600px]:text-xl lg:text-2xl">Face Attendance Terminal</h1>
-            <p className="mt-0.5 hidden text-xs text-[#9a9a96] lg:block">Fast face verification with optional background GPS.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <div className="rounded-xl border border-[#253039] bg-[rgba(18,23,29,0.86)] px-4 py-2 shadow-sm min-[600px]:px-3 min-[600px]:py-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7a7a76]">Today</div>
-              <div className="mt-1 text-sm font-semibold text-[#f2f2f0] min-[600px]:mt-0.5">{todayLabel}</div>
-            </div>
-            <div className="rounded-xl border border-[#1D9E75] bg-[#0F6E56] px-4 py-2 text-[#E1F5EE] shadow-[0_12px_34px_rgba(15,110,86,0.25)] min-[600px]:px-3 min-[600px]:py-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#b8efe0]">Time</div>
-              <div className="mt-1 text-sm font-semibold min-[600px]:mt-0.5">{nowLabel}</div>
-            </div>
-          </div>
-        </div>
+  // return (
+  //   <div className="attendance-terminal-page relative min-h-[calc(100dvh-120px)] bg-[#f4f7fb] text-slate-900">
+  //     <div className="attendance-terminal-backdrop pointer-events-none absolute inset-0" />
+  //     <div className="attendance-terminal-content relative mx-auto flex min-h-0 w-full max-w-[1500px] flex-col gap-4 px-3 py-4 sm:px-5 lg:px-6 lg:py-6">
+  //       <div className="attendance-terminal-header flex shrink-0 flex-col gap-3 rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.74)] p-3 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between sm:p-5">
+  //         <div>
+  //           <div className="mb-1 inline-flex items-center gap-2 rounded-full border border-[#214f45] bg-[rgba(93,202,165,0.12)] px-3 py-1 text-xs font-semibold text-[#6fe2bd] shadow-sm min-[600px]:py-0.5">
+  //             <span className={`h-2 w-2 rounded-full ${terminalState.dot}`} />
+  //             {terminalState.label}
+  //           </div>
+  //           <h1 className="text-xl font-semibold text-[#f2f2f0] sm:text-2xl min-[600px]:text-xl lg:text-2xl">Face Attendance Terminal</h1>
+  //           <p className="mt-0.5 hidden text-xs text-[#9a9a96] lg:block">Fast face verification with optional background GPS.</p>
+  //         </div>
+  //         <div className="grid grid-cols-2 gap-2 sm:flex">
+  //           <div className="rounded-xl border border-[#253039] bg-[rgba(18,23,29,0.86)] px-4 py-2 shadow-sm min-[600px]:px-3 min-[600px]:py-1.5">
+  //             <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7a7a76]">Today</div>
+  //             <div className="mt-1 text-sm font-semibold text-[#f2f2f0] min-[600px]:mt-0.5">{todayLabel}</div>
+  //           </div>
+  //           <div className="rounded-xl border border-[#1D9E75] bg-[#0F6E56] px-4 py-2 text-[#E1F5EE] shadow-[0_12px_34px_rgba(15,110,86,0.25)] min-[600px]:px-3 min-[600px]:py-1.5">
+  //             <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#b8efe0]">Time</div>
+  //             <div className="mt-1 text-sm font-semibold min-[600px]:mt-0.5">{nowLabel}</div>
+  //           </div>
+  //         </div>
+  //       </div>
 
-        {/* <div className="grid gap-3 min-[600px]:min-h-0 min-[600px]:grid-cols-1 min-[600px]:items-start min-[600px]:gap-2 xl:grid-cols-[1.05fr_0.95fr] xl:gap-3"> */}
-         <div className="attendance-terminal-grid grid gap-3 min-[600px]:min-h-0 min-[600px]:flex-1 min-[600px]:grid-cols-1 min-[600px]:items-stretch min-[600px]:gap-2 xl:grid-cols-[1.05fr_0.95fr] xl:gap-3">
-          <section className="attendance-terminal-visual relative min-h-[360px] overflow-hidden rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.9)] text-[#f2f2f0] shadow-[0_24px_90px_rgba(0,0,0,0.28)] backdrop-blur min-[600px]:min-h-[270px] lg:min-h-[300px] xl:min-h-[360px]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(93,202,165,0.22),transparent_34%),radial-gradient(circle_at_70%_78%,rgba(239,159,39,0.08),transparent_28%),linear-gradient(135deg,rgba(31,39,46,0.92)_0%,rgba(20,24,30,0.96)_54%,rgba(12,16,22,0.98)_100%)]" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#5DCAA5]/70 to-transparent" />
-            <div className="attendance-terminal-visual-inner relative grid h-full gap-3 p-4 min-[600px]:grid-cols-[1fr_260px] min-[600px]:items-center min-[720px]:grid-cols-[1fr_300px] lg:grid-cols-[1fr_340px] xl:flex xl:flex-col xl:gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="max-w-xl">
-                  <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#5DCAA5] min-[600px]:text-[10px]">Biometric access</div>
-                  <h2 className="mt-1 text-3xl font-semibold tracking-tight text-[#f2f2f0] lg:text-4xl xl:text-3xl">Scan. Smile. Mark.</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#b4b8b6] lg:text-base xl:hidden">
-                    Fast face verification with a friendly guided scan.
-                  </p>
-                  <div className="mt-4 hidden grid-cols-3 gap-2 text-xs font-semibold min-[600px]:grid xl:hidden">
-                    <span className="rounded-full border border-[#254239] bg-[rgba(93,202,165,0.1)] px-3 py-2 text-[#6fe2bd]">Face ready</span>
-                    <span className="rounded-full border border-[#26394e] bg-[rgba(133,183,235,0.1)] px-3 py-2 text-[#9bc8f5]">Quick scan</span>
-                    <span className="rounded-full border border-[#4b3820] bg-[rgba(239,159,39,0.1)] px-3 py-2 text-[#FAC775]">HR backup</span>
-                  </div>
-                </div>
-                <div className="hidden rounded-xl border border-[#253039] bg-[rgba(13,17,23,0.72)] px-4 py-3 text-right shadow-sm xl:block xl:px-3 xl:py-2">
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#7a7a76]">Engine</div>
-                  <div className="mt-1 text-sm font-semibold text-[#5DCAA5]">Face ID Ready</div>
-                </div>
+  //       {/* <div className="grid gap-3 min-[600px]:min-h-0 min-[600px]:grid-cols-1 min-[600px]:items-start min-[600px]:gap-2 xl:grid-cols-[1.05fr_0.95fr] xl:gap-3"> */}
+  //        <div className="attendance-terminal-grid grid gap-3 min-[600px]:min-h-0 min-[600px]:flex-1 min-[600px]:grid-cols-1 min-[600px]:items-stretch min-[600px]:gap-2 xl:grid-cols-[1.05fr_0.95fr] xl:gap-3">
+  //         <section className="attendance-terminal-visual relative min-h-[360px] overflow-hidden rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.9)] text-[#f2f2f0] shadow-[0_24px_90px_rgba(0,0,0,0.28)] backdrop-blur min-[600px]:min-h-[270px] lg:min-h-[300px] xl:min-h-[360px]">
+  //           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(93,202,165,0.22),transparent_34%),radial-gradient(circle_at_70%_78%,rgba(239,159,39,0.08),transparent_28%),linear-gradient(135deg,rgba(31,39,46,0.92)_0%,rgba(20,24,30,0.96)_54%,rgba(12,16,22,0.98)_100%)]" />
+  //           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#5DCAA5]/70 to-transparent" />
+  //           <div className="attendance-terminal-visual-inner relative grid h-full gap-3 p-4 min-[600px]:grid-cols-[1fr_260px] min-[600px]:items-center min-[720px]:grid-cols-[1fr_300px] lg:grid-cols-[1fr_340px] xl:flex xl:flex-col xl:gap-3">
+  //             <div className="flex items-center justify-between gap-3">
+  //               <div className="max-w-xl">
+  //                 <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#5DCAA5] min-[600px]:text-[10px]">Biometric access</div>
+  //                 <h2 className="mt-1 text-3xl font-semibold tracking-tight text-[#f2f2f0] lg:text-4xl xl:text-3xl">Scan. Smile. Mark.</h2>
+  //                 <p className="mt-2 text-sm leading-6 text-[#b4b8b6] lg:text-base xl:hidden">
+  //                   Fast face verification with a friendly guided scan.
+  //                 </p>
+  //                 <div className="mt-4 hidden grid-cols-3 gap-2 text-xs font-semibold min-[600px]:grid xl:hidden">
+  //                   <span className="rounded-full border border-[#254239] bg-[rgba(93,202,165,0.1)] px-3 py-2 text-[#6fe2bd]">Face ready</span>
+  //                   <span className="rounded-full border border-[#26394e] bg-[rgba(133,183,235,0.1)] px-3 py-2 text-[#9bc8f5]">Quick scan</span>
+  //                   <span className="rounded-full border border-[#4b3820] bg-[rgba(239,159,39,0.1)] px-3 py-2 text-[#FAC775]">HR backup</span>
+  //                 </div>
+  //               </div>
+  //               <div className="hidden rounded-xl border border-[#253039] bg-[rgba(13,17,23,0.72)] px-4 py-3 text-right shadow-sm xl:block xl:px-3 xl:py-2">
+  //                 <div className="text-[10px] uppercase tracking-[0.2em] text-[#7a7a76]">Engine</div>
+  //                 <div className="mt-1 text-sm font-semibold text-[#5DCAA5]">Face ID Ready</div>
+  //               </div>
+  //             </div>
+
+  //             <div className="mx-auto flex w-full max-w-[320px] items-center justify-center xl:my-1 xl:flex-1 xl:max-w-[400px]">
+  //               <div className="relative aspect-square w-full max-w-[220px] rounded-full border border-[#253039] bg-[rgba(13,17,23,0.86)] p-4 shadow-[0_22px_70px_rgba(0,0,0,0.34)] lg:max-w-[250px] xl:max-w-[340px] xl:p-5">
+  //                 <div className="absolute -inset-2 rounded-full border border-[#5DCAA5]/10" />
+  //                 <div className="absolute inset-3 rounded-full border border-emerald-300/30 xl:inset-5" />
+  //                 <div className="absolute inset-7 rounded-full border-2 border-dashed border-teal-300/50 xl:inset-10" />
+  //                 <div className="absolute inset-12 rounded-full border-4 border-emerald-400/90 shadow-[0_0_62px_rgba(16,185,129,0.48)] xl:inset-16 xl:shadow-[0_0_70px_rgba(16,185,129,0.4)]" />
+  //                 <div className="absolute inset-[28%] rounded-full bg-[rgba(93,202,165,0.14)] shadow-inner" />
+  //                 <div className="absolute inset-[33%] rounded-full bg-[#0F6E56]" />
+  //                 <div className="absolute left-1/2 top-[39%] h-3 w-3 -translate-x-1/2 rounded-full bg-[#E1F5EE]" />
+  //                 <div className="absolute left-[42%] top-[49%] h-2 w-2 rounded-full bg-[#E1F5EE]" />
+  //                 <div className="absolute right-[42%] top-[49%] h-2 w-2 rounded-full bg-[#E1F5EE]" />
+  //                 <div className="absolute bottom-[31%] left-1/2 h-5 w-14 -translate-x-1/2 rounded-b-full border-b-4 border-emerald-300 shadow-[0_10px_24px_rgba(93,202,165,0.22)]" />
+  //                 <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-[#0F6E56] px-3 py-1 text-[11px] font-bold text-[#E1F5EE] shadow-[0_10px_28px_rgba(15,110,86,0.35)] xl:top-4 xl:px-4 xl:text-xs">
+  //                   LIVE SCAN
+  //                 </div>
+  //                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-[#1D9E75] px-4 py-1.5 text-[11px] font-bold text-[#E1F5EE] shadow-[0_12px_30px_rgba(29,158,117,0.3)] xl:bottom-6 xl:py-2 xl:text-xs">
+  //                   ACCESS READY
+  //                 </div>
+  //               </div>
+  //             </div>
+
+  //           </div>
+  //         </section>
+
+  //         <section className="attendance-terminal-actions flex min-h-0 flex-col gap-3 min-[600px]:gap-2 xl:h-full">
+  //           {/* <div className="relative overflow-hidden rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.9)] p-3 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur min-[600px]:p-3 xl:p-3"> */}
+  //             <div className="attendance-action-panel relative flex flex-col overflow-hidden rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.9)] p-3 xl:flex-1 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur sm:p-5">
+  //             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#85B7EB]/60 to-transparent" />
+  //             <div className="mb-3 flex items-start justify-between gap-3 min-[600px]:mb-2">
+  //               <div>
+  //                 <h2 className="text-xl font-semibold text-[#f2f2f0] min-[600px]:text-lg lg:text-xl">Choose Action</h2>
+  //                 <p className="mt-0.5 hidden text-xs text-[#9a9a96] lg:block">Large touch targets for tablet devices.</p>
+  //               </div>
+  //               <ScanOutlined className="text-2xl text-[#5DCAA5]" />
+  //             </div>
+
+  //             {/* <div className="grid gap-2 min-[600px]:grid-cols-3 min-[600px]:gap-2 xl:grid-cols-1 xl:gap-1.5"> */}
+  //             <div className="attendance-action-list grid gap-2 min-[600px]:grid-cols-3 min-[600px]:gap-2 xl:flex-1 xl:grid-cols-1 xl:grid-rows-3 xl:gap-2">
+  //               <button
+  //                 onClick={() => handleActionClick('check-in')}
+  //                 className="attendance-action-card attendance-action-check-in group flex items-center justify-between rounded-xl border border-[#253039] bg-[linear-gradient(135deg,rgba(30,37,44,0.96),rgba(18,22,28,0.96))] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:border-[#1D9E75] hover:bg-[#20242b] hover:shadow-[0_18px_45px_rgba(29,158,117,0.1)] active:scale-[0.99] min-[600px]:min-h-[104px] min-[600px]:flex-col min-[600px]:items-start sm:p-4 xl:min-h-0 xl:flex-row xl:items-center"
+  //               >
+  //                 <div className="flex items-center gap-4 min-[600px]:flex-col min-[600px]:items-start min-[600px]:gap-3 xl:flex-row xl:items-center">
+  //                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(93,202,165,0.14)] text-[#5DCAA5] shadow-lg min-[600px]:h-10 min-[600px]:w-10 lg:h-11 lg:w-11">
+  //                     <ArrowRightOutlined className="text-xl" />
+  //                   </div>
+  //                   <div>
+  //                 <div className="text-lg font-semibold text-[#f2f2f0] min-[600px]:text-base lg:text-lg">Check In</div>
+  //                     <div className="text-sm text-[#9a9a96] min-[600px]:text-xs lg:text-sm">Start shift instantly</div>
+  //                   </div>
+  //                 </div>
+  //                 <div className="hidden rounded-full bg-[rgba(93,202,165,0.14)] px-3 py-1 text-xs font-bold text-[#5DCAA5] shadow-sm sm:block">Scan</div>
+  //               </button>
+
+  //               <button
+  //                 onClick={() => handleActionClick('check-out')}
+  //                 className="attendance-action-card attendance-action-check-out group flex items-center justify-between rounded-xl border border-[#253039] bg-[linear-gradient(135deg,rgba(30,37,44,0.96),rgba(18,22,28,0.96))] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:border-[#85B7EB] hover:bg-[#20242b] hover:shadow-[0_18px_45px_rgba(133,183,235,0.1)] active:scale-[0.99] min-[600px]:min-h-[104px] min-[600px]:flex-col min-[600px]:items-start sm:p-4 xl:min-h-0 xl:flex-row xl:items-center"
+  //               >
+  //                 <div className="flex items-center gap-4 min-[600px]:flex-col min-[600px]:items-start min-[600px]:gap-3 xl:flex-row xl:items-center">
+  //                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(133,183,235,0.14)] text-[#85B7EB] shadow-lg min-[600px]:h-10 min-[600px]:w-10 lg:h-11 lg:w-11">
+  //                     <ArrowLeftOutlined className="text-xl" />
+  //                   </div>
+  //                   <div>
+  //                     <div className="text-lg font-semibold text-[#f2f2f0] min-[600px]:text-base lg:text-lg">Check Out</div>
+  //                     <div className="text-sm text-[#9a9a96] min-[600px]:text-xs lg:text-sm">End shift instantly</div>
+  //                   </div>
+  //                 </div>
+  //                 <div className="hidden rounded-full bg-[rgba(133,183,235,0.14)] px-3 py-1 text-xs font-bold text-[#85B7EB] shadow-sm sm:block">Scan</div>
+  //               </button>
+
+  //               <button
+  //                 onClick={() => {
+  //                   setManualRequestReason('');
+  //                   setShowManualRequest(true);
+  //                 }}
+  //                 className="attendance-action-card attendance-action-manual flex items-center justify-between rounded-xl border border-[#253039] bg-[linear-gradient(135deg,rgba(30,37,44,0.96),rgba(18,22,28,0.96))] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:border-[#EF9F27] hover:bg-[#20242b] hover:shadow-[0_18px_45px_rgba(239,159,39,0.1)] active:scale-[0.99] min-[600px]:min-h-[104px] min-[600px]:flex-col min-[600px]:items-start sm:p-4 xl:min-h-0 xl:flex-row xl:items-center"
+  //               >
+  //                 <div className="flex items-center gap-4 min-[600px]:flex-col min-[600px]:items-start min-[600px]:gap-3 xl:flex-row xl:items-center">
+  //                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(239,159,39,0.14)] text-[#EF9F27] shadow-lg min-[600px]:h-10 min-[600px]:w-10 lg:h-11 lg:w-11">
+  //                     <FormOutlined className="text-xl" />
+  //                   </div>
+  //                   <div>
+  //                     <div className="text-lg font-semibold text-[#f2f2f0] min-[600px]:text-base lg:text-lg">Manual Request</div>
+  //                     <div className="text-sm text-[#9a9a96] min-[600px]:text-xs lg:text-sm">Use only when face scan cannot verify</div>
+  //                   </div>
+  //                 </div>
+  //                 <div className="hidden rounded-full bg-[rgba(239,159,39,0.14)] px-3 py-1 text-xs font-bold text-[#FAC775] shadow-sm sm:block">HR review</div>
+  //               </button>
+  //             </div>
+  //           </div>
+
+  //           <div className="attendance-terminal-health rounded-2xl border border-[#2c2f35] bg-[#1c1f24] p-3 shadow-sm xl:block">
+  //             <div className="mb-3 flex items-center justify-between md:mb-2">
+  //               <div>
+  //                 <h3 className="text-sm font-semibold text-[#f2f2f0]">System Health</h3>
+  //                 <p className="hidden text-[11px] text-[#9a9a96] lg:block">Live accuracy and request load</p>
+  //               </div>
+  //               <span className="rounded-full bg-[rgba(93,202,165,0.14)] px-2.5 py-1 text-[11px] font-bold text-[#5DCAA5]">
+  //                 {performanceSummary ? 'Online' : 'Checking'}
+  //               </span>
+  //             </div>
+  //             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 min-[600px]:gap-1.5">
+  //               {[
+  //                 { label: 'Scans', value: performanceSummary?.todayEvents ?? '-' },
+  //                 { label: 'Avg Conf.', value: performanceSummary?.avgConfidence ? `${performanceSummary.avgConfidence}%` : '-' },
+  //                 { label: 'Coverage', value: performanceSummary?.coveragePercent != null ? `${performanceSummary.coveragePercent}%` : '-' },
+  //                 { label: 'Pending', value: performanceSummary?.pendingRequests ?? '-' },
+  //                 { label: 'Proxy', value: performanceSummary?.todayProxyLogs ?? '-' }
+  //               ].map((item) => (
+  //                 <div key={item.label} className="rounded-xl border border-[#2c2f35] bg-[#14161a] px-3 py-2 min-[600px]:px-2 min-[600px]:py-1.5">
+  //                   <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7a7a76] min-[600px]:tracking-normal">{item.label}</div>
+  //                   {/* <div className="mt-1 text-sm font-semibold text-[#f2f2f0] min-[600px]:mt-0.5">{item.value}</div> */}
+  //                   <div className={`mt-1 text-sm font-semibold min-[600px]:mt-0.5 ${item.value === '-' ? 'text-[#4b5563]' : 'text-[#f2f2f0]'}`}>{item.value}</div>
+  //                 </div>
+  //               ))}
+  //             </div>
+  //           </div>
+
+  //         </section>
+  //       </div>
+  //     </div>
+
+  // New
+    // return (
+    // <div className="min-h-[calc(100dvh-120px)] bg-slate-50 p-3 sm:p-5">
+    //   <div className="mx-auto grid max-w-[1400px] gap-4 lg:grid-cols-[1.25fr_1fr]">
+    //     {/* HERO */}
+    //     <section className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3d91] via-[#082a89] to-[#061a4a] p-6 text-white shadow-xl sm:p-8">
+    //       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
+    //       <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl" />
+
+    //       <div className="relative z-10 flex items-start justify-between gap-3">
+    //         <div>
+    //           <div className="text-xs font-bold uppercase tracking-[0.22em] text-white/60">Face Attendance Terminal</div>
+    //           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Welcome, mark your attendance</h1>
+    //         </div>
+    //         <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
+    //           <span className={`h-2 w-2 rounded-full ${terminalState.dot}`} />
+    //           {terminalState.label}
+    //         </span>
+    //       </div>
+
+    //       <div className="relative z-10">
+    //         <LiveClock />
+    //       </div>
+
+    //       <div className="relative z-10 grid gap-3">
+    //         <div className="grid grid-cols-2 gap-3">
+    //           <button
+    //             onClick={() => handleActionClick('check-in')}
+    //             className="flex flex-col items-start gap-6 rounded-2xl bg-emerald-400 p-5 text-left text-emerald-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-300 active:scale-[0.98]"
+    //           >
+    //             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/10 text-2xl">
+    //               <ArrowRightOutlined />
+    //             </span>
+    //             <span>
+    //               <span className="block text-2xl font-extrabold">Check In</span>
+    //               <span className="block text-sm opacity-70">Start your shift</span>
+    //             </span>
+    //           </button>
+    //           <button
+    //             onClick={() => handleActionClick('check-out')}
+    //             className="flex flex-col items-start gap-6 rounded-2xl bg-sky-300 p-5 text-left text-sky-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-200 active:scale-[0.98]"
+    //           >
+    //             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-950/10 text-2xl">
+    //               <ArrowLeftOutlined />
+    //             </span>
+    //             <span>
+    //               <span className="block text-2xl font-extrabold">Check Out</span>
+    //               <span className="block text-sm opacity-70">End your shift</span>
+    //             </span>
+    //           </button>
+    //         </div>
+    //         <button
+    //           onClick={() => {
+    //             setManualRequestReason('');
+    //             setShowManualRequest(true);
+    //           }}
+    //           className="flex items-center justify-between rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-left text-sm backdrop-blur transition hover:bg-white/20"
+    //         >
+    //           <span className="flex items-center gap-3">
+    //             <FormOutlined className="text-lg text-amber-300" />
+    //             <span>
+    //               <span className="block font-semibold">Face scan not working?</span>
+    //               <span className="block text-xs text-white/60">Submit a manual request for HR review</span>
+    //             </span>
+    //           </span>
+    //           <ArrowRightOutlined className="text-white/60" />
+    //         </button>
+    //       </div>
+    //     </section>
+
+    //     {/* RIGHT COLUMN */}
+    //     <section className="flex flex-col gap-4">
+    //       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+    //         <div className="mb-4 flex items-center justify-between">
+    //           <div>
+    //             <h2 className="text-lg font-bold text-[#082a89]">Today at a glance</h2>
+    //             <p className="text-xs text-slate-500">Live accuracy and request load</p>
+    //           </div>
+    //           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600">
+    //             {performanceSummary ? 'Online' : 'Checking'}
+    //           </span>
+    //         </div>
+    //         <div className="grid grid-cols-2 gap-3">
+    //           {[
+    //             { label: 'Scans', value: performanceSummary?.todayEvents ?? '-', tone: 'bg-blue-50 text-[#082a89]' },
+    //             { label: 'Pending', value: performanceSummary?.pendingRequests ?? '-', tone: 'bg-amber-50 text-amber-600' },
+    //             { label: 'Avg Conf.', value: performanceSummary?.avgConfidence ? `${performanceSummary.avgConfidence}%` : '-', tone: 'bg-emerald-50 text-emerald-600' },
+    //             { label: 'Coverage', value: performanceSummary?.coveragePercent != null ? `${performanceSummary.coveragePercent}%` : '-', tone: 'bg-violet-50 text-violet-600' },
+    //             { label: 'Proxy', value: performanceSummary?.todayProxyLogs ?? '-', tone: 'bg-red-50 text-red-600' }
+    //           ].map((s) => (
+    //             <div key={s.label} className={`rounded-2xl p-4 last:col-span-2 ${s.tone}`}>
+    //               <div className="text-[11px] font-bold uppercase tracking-[0.14em] opacity-70">{s.label}</div>
+    //               <div className="mt-1 text-3xl font-extrabold">{s.value}</div>
+    //             </div>
+    //           ))}
+    //         </div>
+    //       </div>
+
+    //       <div className="flex-1 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+    //         <h2 className="mb-4 text-lg font-bold text-[#082a89]">How it works</h2>
+    //         <ol className="space-y-3">
+    //           {[
+    //             { icon: <UserOutlined />, t: 'Pick Check In or Check Out' },
+    //             { icon: <CameraOutlined />, t: 'Look at the camera, it captures automatically' },
+    //             { icon: <CheckCircleOutlined />, t: 'Auto-confirmed in 3 seconds' }
+    //           ].map((s, i) => (
+    //             <li key={i} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+    //               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#082a89] text-white">{s.icon}</span>
+    //               <span className="text-sm font-medium text-slate-700">{s.t}</span>
+    //             </li>
+    //           ))}
+    //         </ol>
+    //       </div>
+    //     </section>
+    //   </div>
+
+
+      return (
+    <div className="min-h-[calc(100dvh-120px)]">
+      <div style={themeVars} className="mx-auto w-full max-w-[1280px] p-3 text-[var(--ink)] sm:p-5 lg:p-6">
+        <div className="grid gap-4 lg:grid-cols-12">
+          {/* HERO */}
+          <section className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-8 lg:col-span-7 lg:min-h-[560px]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400" />
+            <ScanOutlined className="pointer-events-none absolute -right-6 -top-6 text-[180px] text-emerald-500 opacity-[0.07]" />
+
+            <div className="relative flex items-center justify-between gap-3">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mute)]">Face Attendance</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--soft)] px-3 py-1 text-xs font-semibold">
+                <span className={`h-2 w-2 rounded-full ${terminalState.dot}`} />
+                {terminalState.label}
+              </span>
+            </div>
+
+            <div className="relative">
+              <LiveClock />
+            </div>
+
+            <div className="relative grid gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => handleActionClick('check-in')}
+                  className="flex min-h-[128px] flex-col justify-between rounded-2xl bg-emerald-600 p-4 text-left text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:min-h-[168px] sm:p-5"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-xl">
+                    <ArrowRightOutlined />
+                  </span>
+                  <span>
+                    <span className="block text-xl font-bold sm:text-2xl">Check In</span>
+                    <span className="block text-xs text-white/80 sm:text-sm">Start your shift</span>
+                  </span>
+                </button>
+                <button
+                  onClick={() => handleActionClick('check-out')}
+                  className="flex min-h-[128px] flex-col justify-between rounded-2xl bg-blue-600 p-4 text-left text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 sm:min-h-[168px] sm:p-5"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-xl">
+                    <ArrowLeftOutlined />
+                  </span>
+                  <span>
+                    <span className="block text-xl font-bold sm:text-2xl">Check Out</span>
+                    <span className="block text-xs text-white/80 sm:text-sm">End your shift</span>
+                  </span>
+                </button>
               </div>
 
-              <div className="mx-auto flex w-full max-w-[320px] items-center justify-center xl:my-1 xl:flex-1 xl:max-w-[400px]">
-                <div className="relative aspect-square w-full max-w-[220px] rounded-full border border-[#253039] bg-[rgba(13,17,23,0.86)] p-4 shadow-[0_22px_70px_rgba(0,0,0,0.34)] lg:max-w-[250px] xl:max-w-[340px] xl:p-5">
-                  <div className="absolute -inset-2 rounded-full border border-[#5DCAA5]/10" />
-                  <div className="absolute inset-3 rounded-full border border-emerald-300/30 xl:inset-5" />
-                  <div className="absolute inset-7 rounded-full border-2 border-dashed border-teal-300/50 xl:inset-10" />
-                  <div className="absolute inset-12 rounded-full border-4 border-emerald-400/90 shadow-[0_0_62px_rgba(16,185,129,0.48)] xl:inset-16 xl:shadow-[0_0_70px_rgba(16,185,129,0.4)]" />
-                  <div className="absolute inset-[28%] rounded-full bg-[rgba(93,202,165,0.14)] shadow-inner" />
-                  <div className="absolute inset-[33%] rounded-full bg-[#0F6E56]" />
-                  <div className="absolute left-1/2 top-[39%] h-3 w-3 -translate-x-1/2 rounded-full bg-[#E1F5EE]" />
-                  <div className="absolute left-[42%] top-[49%] h-2 w-2 rounded-full bg-[#E1F5EE]" />
-                  <div className="absolute right-[42%] top-[49%] h-2 w-2 rounded-full bg-[#E1F5EE]" />
-                  <div className="absolute bottom-[31%] left-1/2 h-5 w-14 -translate-x-1/2 rounded-b-full border-b-4 border-emerald-300 shadow-[0_10px_24px_rgba(93,202,165,0.22)]" />
-                  <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-[#0F6E56] px-3 py-1 text-[11px] font-bold text-[#E1F5EE] shadow-[0_10px_28px_rgba(15,110,86,0.35)] xl:top-4 xl:px-4 xl:text-xs">
-                    LIVE SCAN
-                  </div>
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-[#1D9E75] px-4 py-1.5 text-[11px] font-bold text-[#E1F5EE] shadow-[0_12px_30px_rgba(29,158,117,0.3)] xl:bottom-6 xl:py-2 xl:text-xs">
-                    ACCESS READY
-                  </div>
-                </div>
-              </div>
-
+              <button
+                onClick={() => {
+                  setManualRequestReason('');
+                  setShowManualRequest(true);
+                }}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3 text-left transition hover:border-amber-400/60"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
+                    <FormOutlined />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold">Face scan not working?</span>
+                    <span className="block text-xs text-[var(--mute)]">Submit a manual request for HR review</span>
+                  </span>
+                </span>
+                <ArrowRightOutlined className="text-[var(--mute)]" />
+              </button>
             </div>
           </section>
 
-          <section className="attendance-terminal-actions flex min-h-0 flex-col gap-3 min-[600px]:gap-2 xl:h-full">
-            {/* <div className="relative overflow-hidden rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.9)] p-3 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur min-[600px]:p-3 xl:p-3"> */}
-              <div className="attendance-action-panel relative flex flex-col overflow-hidden rounded-2xl border border-[#253039] bg-[rgba(24,29,35,0.9)] p-3 xl:flex-1 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur sm:p-5">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#85B7EB]/60 to-transparent" />
-              <div className="mb-3 flex items-start justify-between gap-3 min-[600px]:mb-2">
+          {/* RIGHT COLUMN */}
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            <section className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-semibold text-[#f2f2f0] min-[600px]:text-lg lg:text-xl">Choose Action</h2>
-                  <p className="mt-0.5 hidden text-xs text-[#9a9a96] lg:block">Large touch targets for tablet devices.</p>
+                  <h2 className="text-lg font-bold">Today at a glance</h2>
+                  <p className="text-xs text-[var(--mute)]">Live accuracy and request load</p>
                 </div>
-                <ScanOutlined className="text-2xl text-[#5DCAA5]" />
-              </div>
-
-              {/* <div className="grid gap-2 min-[600px]:grid-cols-3 min-[600px]:gap-2 xl:grid-cols-1 xl:gap-1.5"> */}
-              <div className="attendance-action-list grid gap-2 min-[600px]:grid-cols-3 min-[600px]:gap-2 xl:flex-1 xl:grid-cols-1 xl:grid-rows-3 xl:gap-2">
-                <button
-                  onClick={() => handleActionClick('check-in')}
-                  className="attendance-action-card attendance-action-check-in group flex items-center justify-between rounded-xl border border-[#253039] bg-[linear-gradient(135deg,rgba(30,37,44,0.96),rgba(18,22,28,0.96))] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:border-[#1D9E75] hover:bg-[#20242b] hover:shadow-[0_18px_45px_rgba(29,158,117,0.1)] active:scale-[0.99] min-[600px]:min-h-[104px] min-[600px]:flex-col min-[600px]:items-start sm:p-4 xl:min-h-0 xl:flex-row xl:items-center"
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    performanceSummary ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'
+                  }`}
                 >
-                  <div className="flex items-center gap-4 min-[600px]:flex-col min-[600px]:items-start min-[600px]:gap-3 xl:flex-row xl:items-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(93,202,165,0.14)] text-[#5DCAA5] shadow-lg min-[600px]:h-10 min-[600px]:w-10 lg:h-11 lg:w-11">
-                      <ArrowRightOutlined className="text-xl" />
-                    </div>
-                    <div>
-                  <div className="text-lg font-semibold text-[#f2f2f0] min-[600px]:text-base lg:text-lg">Check In</div>
-                      <div className="text-sm text-[#9a9a96] min-[600px]:text-xs lg:text-sm">Start shift instantly</div>
-                    </div>
-                  </div>
-                  <div className="hidden rounded-full bg-[rgba(93,202,165,0.14)] px-3 py-1 text-xs font-bold text-[#5DCAA5] shadow-sm sm:block">Scan</div>
-                </button>
-
-                <button
-                  onClick={() => handleActionClick('check-out')}
-                  className="attendance-action-card attendance-action-check-out group flex items-center justify-between rounded-xl border border-[#253039] bg-[linear-gradient(135deg,rgba(30,37,44,0.96),rgba(18,22,28,0.96))] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:border-[#85B7EB] hover:bg-[#20242b] hover:shadow-[0_18px_45px_rgba(133,183,235,0.1)] active:scale-[0.99] min-[600px]:min-h-[104px] min-[600px]:flex-col min-[600px]:items-start sm:p-4 xl:min-h-0 xl:flex-row xl:items-center"
-                >
-                  <div className="flex items-center gap-4 min-[600px]:flex-col min-[600px]:items-start min-[600px]:gap-3 xl:flex-row xl:items-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(133,183,235,0.14)] text-[#85B7EB] shadow-lg min-[600px]:h-10 min-[600px]:w-10 lg:h-11 lg:w-11">
-                      <ArrowLeftOutlined className="text-xl" />
-                    </div>
-                    <div>
-                      <div className="text-lg font-semibold text-[#f2f2f0] min-[600px]:text-base lg:text-lg">Check Out</div>
-                      <div className="text-sm text-[#9a9a96] min-[600px]:text-xs lg:text-sm">End shift instantly</div>
-                    </div>
-                  </div>
-                  <div className="hidden rounded-full bg-[rgba(133,183,235,0.14)] px-3 py-1 text-xs font-bold text-[#85B7EB] shadow-sm sm:block">Scan</div>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setManualRequestReason('');
-                    setShowManualRequest(true);
-                  }}
-                  className="attendance-action-card attendance-action-manual flex items-center justify-between rounded-xl border border-[#253039] bg-[linear-gradient(135deg,rgba(30,37,44,0.96),rgba(18,22,28,0.96))] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:border-[#EF9F27] hover:bg-[#20242b] hover:shadow-[0_18px_45px_rgba(239,159,39,0.1)] active:scale-[0.99] min-[600px]:min-h-[104px] min-[600px]:flex-col min-[600px]:items-start sm:p-4 xl:min-h-0 xl:flex-row xl:items-center"
-                >
-                  <div className="flex items-center gap-4 min-[600px]:flex-col min-[600px]:items-start min-[600px]:gap-3 xl:flex-row xl:items-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[rgba(239,159,39,0.14)] text-[#EF9F27] shadow-lg min-[600px]:h-10 min-[600px]:w-10 lg:h-11 lg:w-11">
-                      <FormOutlined className="text-xl" />
-                    </div>
-                    <div>
-                      <div className="text-lg font-semibold text-[#f2f2f0] min-[600px]:text-base lg:text-lg">Manual Request</div>
-                      <div className="text-sm text-[#9a9a96] min-[600px]:text-xs lg:text-sm">Use only when face scan cannot verify</div>
-                    </div>
-                  </div>
-                  <div className="hidden rounded-full bg-[rgba(239,159,39,0.14)] px-3 py-1 text-xs font-bold text-[#FAC775] shadow-sm sm:block">HR review</div>
-                </button>
-              </div>
-            </div>
-
-            <div className="attendance-terminal-health rounded-2xl border border-[#2c2f35] bg-[#1c1f24] p-3 shadow-sm xl:block">
-              <div className="mb-3 flex items-center justify-between md:mb-2">
-                <div>
-                  <h3 className="text-sm font-semibold text-[#f2f2f0]">System Health</h3>
-                  <p className="hidden text-[11px] text-[#9a9a96] lg:block">Live accuracy and request load</p>
-                </div>
-                <span className="rounded-full bg-[rgba(93,202,165,0.14)] px-2.5 py-1 text-[11px] font-bold text-[#5DCAA5]">
                   {performanceSummary ? 'Online' : 'Checking'}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 min-[600px]:gap-1.5">
+              <div className="grid grid-cols-6 gap-3">
                 {[
-                  { label: 'Scans', value: performanceSummary?.todayEvents ?? '-' },
-                  { label: 'Avg Conf.', value: performanceSummary?.avgConfidence ? `${performanceSummary.avgConfidence}%` : '-' },
-                  { label: 'Coverage', value: performanceSummary?.coveragePercent != null ? `${performanceSummary.coveragePercent}%` : '-' },
-                  { label: 'Pending', value: performanceSummary?.pendingRequests ?? '-' },
-                  { label: 'Proxy', value: performanceSummary?.todayProxyLogs ?? '-' }
-                ].map((item) => (
-                  <div key={item.label} className="rounded-xl border border-[#2c2f35] bg-[#14161a] px-3 py-2 min-[600px]:px-2 min-[600px]:py-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7a7a76] min-[600px]:tracking-normal">{item.label}</div>
-                    {/* <div className="mt-1 text-sm font-semibold text-[#f2f2f0] min-[600px]:mt-0.5">{item.value}</div> */}
-                    <div className={`mt-1 text-sm font-semibold min-[600px]:mt-0.5 ${item.value === '-' ? 'text-[#4b5563]' : 'text-[#f2f2f0]'}`}>{item.value}</div>
+                  { label: 'Scans', value: performanceSummary?.todayEvents ?? '—', span: 'col-span-3', dot: 'bg-blue-500', big: true },
+                  { label: 'Pending', value: performanceSummary?.pendingRequests ?? '—', span: 'col-span-3', dot: 'bg-amber-500', big: true },
+                  { label: 'Avg Conf.', value: performanceSummary?.avgConfidence ? `${performanceSummary.avgConfidence}%` : '—', span: 'col-span-2', dot: 'bg-emerald-500' },
+                  { label: 'Coverage', value: performanceSummary?.coveragePercent != null ? `${performanceSummary.coveragePercent}%` : '—', span: 'col-span-2', dot: 'bg-violet-500' },
+                  { label: 'Proxy', value: performanceSummary?.todayProxyLogs ?? '—', span: 'col-span-2', dot: 'bg-red-500' }
+                ].map((s) => (
+                  <div key={s.label} className={`${s.span} rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-3 sm:p-4`}>
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--mute)] sm:text-[11px]">
+                      <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
+                      {s.label}
+                    </div>
+                    <div className={`mt-1.5 font-bold tabular-nums ${s.big ? 'text-3xl' : 'text-xl'}`}>{s.value}</div>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
 
-          </section>
+            <section className="flex-1 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <h2 className="text-lg font-bold">How it works</h2>
+              <ol className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                {['Pick Check In or Check Out', 'Look at the camera, it captures automatically', 'Auto-confirmed in 3 seconds'].map((t, i) => (
+                  <li key={t} className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-sm font-bold text-emerald-500">{i + 1}</span>
+                    <span className="text-sm font-medium">{t}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
         </div>
       </div>
 
+      
       {/* Camera Modal */}
       {isModalOpen && (
         <div className="attendance-camera-overlay fixed inset-0 z-[20000] flex items-center justify-center bg-[#05080d] p-0 text-white sm:p-4">

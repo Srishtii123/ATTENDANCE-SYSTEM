@@ -40,6 +40,23 @@
   margin: 0;
 }
 
+.brandHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+  padding: 4px 8px 14px;
+  border-bottom: 1px solid #26334c;
+  margin-bottom: 10px;
+}
+
+.navScrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .sidebar.collapsed .ChevronRight,
 .sidebar.collapsed .ChevronDown {
   display: none;
@@ -56,7 +73,7 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  max-height: calc(100vh - 100px);
+  height: 100%;
   overflow-y: auto;
 
   /* Hide scrollbar for Chrome, Safari and Opera */
@@ -91,17 +108,79 @@
   margin-bottom: 0;
 }
 
+.accountSection {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  padding: 12px 4px 0;
+  border-top: 1px solid #26334c;
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.compactUserCard {
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
+  background: transparent;
+}
+
+.userAvatar {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(38, 183, 142, 0.2);
+  color: #8ce6cb;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.userDetails {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.userName {
+  overflow: hidden;
+  color: #f7f9fc;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userStatus {
+  color: #91a2bc;
+  font-size: 11px;
+}
+
 .logoutButton {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
+  min-height: 40px;
+  padding: 0 8px;
   border: none;
   border-radius: 12px;
   cursor: pointer;
   background: none;
   color: #aab8cf;
+  font-size: 13px;
   transition: background-color 0.2s, color 0.2s;
 }
 
@@ -116,6 +195,12 @@
   justify-content: center;
   min-width: 24px;
   margin: 0;
+}
+
+.compactLogoutButton {
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .menuHeader {
@@ -186,10 +271,6 @@
 
 .collapsed .menuItem {
   justify-content: center;
-}
-
-.collapsed .menuItem svg:last-child {
-  display: none;
 }
 
 .subMenu {
@@ -273,8 +354,17 @@
   background: none;
   border: none;
   cursor: pointer;
-  padding: 5px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 8px;
   color: inherit;
+}
+
+.collapseButton:hover {
+  background-color: #202c43;
 }
 
 .collapsed .collapseButton {

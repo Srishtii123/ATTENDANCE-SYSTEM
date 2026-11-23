@@ -1,5 +1,4 @@
 // project import
-import { useLocation } from 'react-router-dom';
 import Routes from 'routes';
 import ThemeCustomization from 'themes';
 import Locales from 'components/Locales';
@@ -14,16 +13,12 @@ import { Box } from '@mui/material';
 // auth-provider
 import { JWTProvider as AuthProvider } from 'contexts/JWTContext';
 import RTLLayout from 'components/RTLLayout';
-import Footer from 'layout/MainLayout/Footer';
 import SimpleBackDrop from './components/loader/SimpleBackDrop';
 
 // ==============================|| APP - THEME, ROUTER, LOCAL  ||============================== //
 const queryClient = new QueryClient();
 
 const App = () => {
-  const location = useLocation();
-  const hideFooterRoutes = ['/login', '/register', '/apps']; // Define routes where footer should be hidden
-
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeCustomization>
@@ -32,12 +27,9 @@ const App = () => {
             <ScrollTop>
               <AuthProvider>
                 <Notistack>
-                  <Box sx={{ minHeight: '100dvh', bgcolor: 'background.default', color: 'text.primary', pb: '60px' }}>
-                    {' '}
-                    {/* Add padding bottom to prevent footer overlap */}
+                  <Box sx={{ minHeight: '100dvh', bgcolor: 'background.default', color: 'text.primary' }}>
                     <SimpleBackDrop />
                     <Routes />
-                    {!hideFooterRoutes.includes(location.pathname) && <Footer />}
                     <Snackbar />
                   </Box>
                 </Notistack>

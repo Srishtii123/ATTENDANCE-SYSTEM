@@ -7,6 +7,9 @@ import { setSelectedApp } from 'store/reducers/customReducer/slice.menuSelection
 import { getPathNameList } from 'utils/functions';
 import useScreenSize from 'hooks/useScreenSize';
 import { attendanceMenuTree } from 'menu-items/attendanceMenu';
+import { useNavigate } from 'react-router-dom';
+import useAuth from 'hooks/useAuth';
+import PresenceBrand from '../PresenceBrand';
 
 interface MenuItem {
   id?: string;
@@ -30,6 +33,14 @@ const LucideIcons = {
   ChevronRight
 } as const;
 
+const menuIcons: Record<string, keyof typeof LucideIcons> = {
+  attendance_dashboard: 'Home',
+  attendance_approvals: 'ClipboardCheck',
+  attendance_employee_register: 'Users',
+  attendance_page: 'FileText',
+  attendance_proxy_logs: 'ShieldCheck'
+};
+
 const formatTitle = (title: string) => {
   return title
     .replace(/[-_]/g, ' ') // Replace hyphens and underscores with spaces
@@ -49,6 +60,7 @@ const MenuItemComponent: React.FC<{
   const location = useLocation();
 
   const isActive = item.id === activeItemId;
+  const icon = item.icon || (item.id ? menuIcons[item.id] : undefined);
 
   useEffect(() => {
     // Set active state based on current URL when component mounts
@@ -79,8 +91,7 @@ const MenuItemComponent: React.FC<{
           style={{ position: 'relative' }}
         >
           {isActive && <div className={styles.activeIndicator} />}
-          {/* items icon */}
-          {/* {item.icon && <ChevronRight size={24} strokeWidth={2} color={isActive ? '#082a89' : '#fff'} />} */}
+          {icon && <span className={styles.icon}>{renderIcon(icon)}</span>}
           {!isCollapsed && (
             <span className={isActive ? styles.activeText : ''}>
               {formatTitle(item.title)}
@@ -130,7 +141,7 @@ const MenuItemComponent: React.FC<{
           title={formatTitle(item.title)}
         >
           {(isActive || hasSelectedChild) && <div className={styles.activeIndicator} />}
-          {item.icon && <span className={styles.icon}>{renderIcon(item.icon)}</span>}
+          {icon && <span className={styles.icon}>{renderIcon(icon)}</span>}
 
           {!isCollapsed && (
             <span className={`${styles.menuText} ${isActive || hasSelectedChild ? styles.activeText : ''}`}>
@@ -174,6 +185,8 @@ interface NavigationProps {
 
 const Navigation = ({ onClose, isCollapsed, setIsCollapsed }: NavigationProps) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout, user } = useAuth();
   const { app } = useSelector((state) => state.menuSelectionSlice);
   // const [isCollapsed, setIsCollapsed] = useState(isMobile);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -217,6 +230,17 @@ const Navigation = ({ onClose, isCollapsed, setIsCollapsed }: NavigationProps) =
     setMenuItems(itemsData as MenuItem[]);
   };
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login', { state: { from: '' } });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const displayName = user?.username || user?.loginid || 'User';
+
   return (
     <div
       className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''}`}
@@ -234,48 +258,64 @@ const Navigation = ({ onClose, isCollapsed, setIsCollapsed }: NavigationProps) =
         paddingRight: 8
       }}
     >
-      <div
-        style={{
-          height: isMobile ? 'auto' : 'calc(100vh - 64px)',
-          display: 'flex',
-          flexDirection: 'column'
-        }}
-      >
-        <div style={{ overflow: 'hidden', flex: 1 }}>
-          <ul
-            className={styles.navList}
-            style={{
-              height: '100%',
-              overflowY: 'scroll',
-              marginRight: '-17px', // Hides scrollbar in most browsers
-              paddingRight: '17px' // Compensates for the negative margin
-            }}
+      {!isMobile && (
+        <div className={styles.brandHeader} title="Presence Attendance Suite">
+          <PresenceBrand compact={isCollapsed} />
+          <button
+            type="button"
+            className={styles.collapseButton}
+            onClick={() => setIsCollapsed?.(!(isCollapsed ?? false))}
+            aria-label={isCollapsed ? 'Expand menu' : 'Collapse menu'}
+            title={isCollapsed ? 'Expand menu' : 'Collapse menu'}
           >
-            {menuItems.map((item, index) => (
-              <MenuItemComponent
-                key={item.id || index}
-                item={{
-                  ...item,
-                  icon:
-                    item.icon ||
-                    ({
-                      attendance_dashboard: 'Home',
-                      attendance_approvals: 'ClipboardCheck',
-                      attendance_employee_register: 'Users',
-                      attendance_page: 'FileText',
-                      attendance_proxy_logs: 'ShieldCheck'
-                    }[item.id || ''] as keyof typeof LucideIcons | undefined),
-                  title: item.title.replace(/\s+/g, ' ').trim() // Normalize whitespace
-                }}
-                isCollapsed={isCollapsed ?? true}
-                activeItemId={activeItemId}
-                setActiveItemId={setActiveItemId}
-                setIsCollapsed={setIsCollapsed ?? (() => {})}
-              />
-            ))}
-          </ul>
+            <Menu size={20} />
+          </button>
         </div>
+      )}
+      <div className={styles.navScrollArea}>
+        <ul className={styles.navList}>
+          {menuItems.map((item, index) => (
+            <MenuItemComponent
+              key={item.id || index}
+              item={{
+                ...item,
+                title: item.title.replace(/\s+/g, ' ').trim()
+              }}
+              isCollapsed={isCollapsed ?? true}
+              activeItemId={activeItemId}
+              setActiveItemId={setActiveItemId}
+              setIsCollapsed={setIsCollapsed ?? (() => {})}
+            />
+          ))}
+        </ul>
       </div>
+      {!isMobile && (
+        <div className={styles.accountSection}>
+          <div className={`${styles.userCard} ${isCollapsed ? styles.compactUserCard : ''}`} title={displayName}>
+            <div className={styles.userAvatar} aria-hidden="true">
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+            {!isCollapsed && (
+              <div className={styles.userDetails}>
+                <span className={styles.userName}>{displayName}</span>
+                <span className={styles.userStatus}>Signed in</span>
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            className={`${styles.logoutButton} ${isCollapsed ? styles.compactLogoutButton : ''}`}
+            onClick={handleLogout}
+            aria-label="Logout"
+            title="Logout"
+          >
+            <span className={styles.logoutIcon} aria-hidden="true">
+              <LogOut size={20} />
+            </span>
+            {!isCollapsed && <span>Logout</span>}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

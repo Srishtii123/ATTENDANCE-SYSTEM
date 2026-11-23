@@ -1,4 +1,4 @@
-.attendance-terminal-page {
+/* .attendance-terminal-page {
   isolation: isolate;
   overflow: hidden;
   border-radius: 22px;
@@ -447,5 +447,64 @@
 
   .attendance-action-card:hover {
     transform: none;
+  }
+} */
+
+
+.attendance-camera-overlay {
+  background: rgba(8, 14, 26, 0.82) !important;
+  backdrop-filter: blur(12px);
+}
+
+.attendance-camera-dialog {
+  border-color: rgba(208, 222, 239, 0.18) !important;
+  box-shadow: 0 35px 100px rgba(2, 8, 23, 0.52) !important;
+}
+
+.attendance-camera-header {
+  min-height: 72px;
+  border-color: rgba(208, 222, 239, 0.12) !important;
+  background: linear-gradient(110deg, #121d2b, #0d1420) !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+}
+
+.attendance-camera-header h3 {
+  letter-spacing: -0.02em;
+}
+
+.attendance-camera-workspace {
+  align-items: stretch !important;
+  gap: 20px;
+  background:
+    radial-gradient(circle at 22% 12%, rgba(54, 194, 149, 0.12), transparent 34%),
+    linear-gradient(150deg, #101a28, #090e17 70%) !important;
+}
+
+.attendance-camera-frame {
+  border-color: rgba(182, 219, 211, 0.22) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.4) !important;
+}
+
+.attendance-camera-guidance {
+  width: 290px;
+  flex: 0 0 290px;
+  border-color: rgba(173, 209, 199, 0.14) !important;
+  background: linear-gradient(160deg, rgba(24, 39, 49, 0.94), rgba(15, 23, 34, 0.96)) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22) !important;
+}
+
+@media (max-width: 599px) {
+  .attendance-camera-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .attendance-camera-workspace {
+    gap: 10px;
+    padding: 10px !important;
+  }
+  .attendance-camera-dialog {
+    height: 100dvh !important;
   }
 }

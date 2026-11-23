@@ -11,15 +11,14 @@ import Localization from './Localization';
 import Notification from './Notification';
 import useConfig from 'hooks/useConfig';
 import { MenuOrientation, ThemeDirection, ThemeMode } from 'types/config';
-import logo from 'assets/images/logo.png';
 import { dispatch, useSelector } from 'store';
 import useAuth from 'hooks/useAuth';
 import { setSelectedApp } from 'store/reducers/customReducer/slice.menuSelectionSlice';
 import { getPathNameList } from 'utils/functions';
-import { IoMenuOutline } from 'react-icons/io5';
 import { Button } from 'antd';
 import Help from './Help';
 import { attendanceMenuTree } from 'menu-items/attendanceMenu';
+import PresenceBrand from '../../PresenceBrand';
 
 
 const LucideIcons = {
@@ -57,11 +56,10 @@ const MenuItemComponent: React.FC<{
   isCollapsed: boolean;
   activeItemId: string | null;
   setActiveItemId: (id: string | null) => void;
-  setIsCollapsed: (value: boolean) => void;
   expandedItems?: string[];
   setExpandedItems?: (items: string[]) => void;
   onDrawerClose?: () => void;
-}> = ({ item, isCollapsed, activeItemId, setActiveItemId, setIsCollapsed, expandedItems = [], setExpandedItems, onDrawerClose }) => {
+}> = ({ item, isCollapsed, activeItemId, setActiveItemId, expandedItems = [], setExpandedItems, onDrawerClose }) => {
   const location = useLocation();
   const isActive = item.id === activeItemId;
   const isExpanded = item.id ? expandedItems.includes(item.id) : false;
@@ -129,7 +127,6 @@ const MenuItemComponent: React.FC<{
                 isCollapsed={isCollapsed}
                 activeItemId={activeItemId}
                 setActiveItemId={setActiveItemId}
-                setIsCollapsed={setIsCollapsed}
                 expandedItems={expandedItems}
                 setExpandedItems={setExpandedItems}
                 onDrawerClose={onDrawerClose}
@@ -171,7 +168,6 @@ const MenuItemComponent: React.FC<{
             isCollapsed={isCollapsed}
             activeItemId={activeItemId}
             setActiveItemId={setActiveItemId}
-            setIsCollapsed={setIsCollapsed}
             expandedItems={expandedItems}
             setExpandedItems={setExpandedItems}
             onDrawerClose={onDrawerClose}
@@ -202,7 +198,10 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
   const megaMenu = useMemo(() => <MegaMenuSection />, []);
   const localization = useMemo(() => <Localization />, [i18n]);
 
-  const { logout } = useAuth();
+  // const { logout } = useAuth();
+
+  const { logout, user } = useAuth();
+  const displayName = (user as any)?.name || (user as any)?.username || 'User';
 
   const navigate = useNavigate();
   const handleHomeClick = () => {
@@ -319,37 +318,7 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
           <IconButton onClick={handleHomeClick} sx={{ color: '#f2f2f0' }}>
             <Home size={24} />
           </IconButton>
-        ) : (
-          // <Button size="middle" onClick={handleHomeClick} shape="circle" icon={<Home style={{ color: '#082a89' }} />} />
-          // Main text on home screen
-          <>
-            <div className="flex w-[248px] cursor-pointer items-center bg-[#111a2e] p-2" onClick={handleHomeClick}>
-              <Typography
-                variant="h4"
-                sx={{
-                  color: '#f7f9fc',
-                  fontWeight: 600,
-                  letterSpacing: '0.5px',
-                  lineHeight: 1,
-                  fontFamily: '"Segoe UI", "Helvetica", "Arial", sans-serif',
-                  whiteSpace: 'nowrap',
-                  fontSize: '1rem'
-                }}
-              >
-                Bayanat Technology
-              </Typography>
-            </div>
-            <div className="pl-1 cursor-pointer">
-              <IoMenuOutline
-                size={35}
-                color="#f7f9fc"
-                onClick={() => {
-                  setIsCollapsed?.((prev: boolean) => !prev);
-                }}
-              />
-            </div>
-          </>
-        )}
+        ) : null}
       </Box>
 
       {menuOrientation === MenuOrientation.HORIZONTAL && !downLG && (
@@ -383,21 +352,7 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
           <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             {/* Drawer Header */}
             <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2, borderBottom: '1px solid #27334a' }}>
-              <img className="w-20 h-10" src={logo} alt="logo" />
-              <Typography
-                variant="h4"
-                sx={{
-                  color: '#f7f9fc',
-                  fontWeight: 600,
-                  letterSpacing: '0.5px',
-                  lineHeight: 1,
-                  fontFamily: '"Segoe UI", "Helvetica", "Arial", sans-serif',
-                  whiteSpace: 'nowrap',
-                  fontSize: '1rem'
-                }}
-              >
-                Bayanat Technology
-              </Typography>
+              <PresenceBrand />
             </Box>
 
             {/* Drawer Content */}
@@ -420,7 +375,6 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
                   isCollapsed={isCollapsed ?? true}
                   activeItemId={activeItemId}
                   setActiveItemId={setActiveItemId}
-                  setIsCollapsed={setIsCollapsed ?? (() => {})}
                   expandedItems={expandedItems}
                   setExpandedItems={setExpandedItems}
                   onDrawerClose={handleDrawerToggle}
@@ -435,6 +389,17 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
                 mt: 'auto'
               }}
             >
+               {/* ✅ NEW: user card */}
+              <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 font-bold text-emerald-300">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-white">{displayName}</div>
+                  <div className="text-[11px] text-slate-400">Signed in</div>
+                </div>
+              </div>
+              
               <Box
                 sx={{
                   display: 'flex',
