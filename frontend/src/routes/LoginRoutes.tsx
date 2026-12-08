@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { Navigate } from 'react-router-dom';
 
 // project import
 import GuestGuard from 'utils/route-guard/GuestGuard';
@@ -7,6 +8,7 @@ import Loadable from 'components/Loadable';
 
 // render - login
 const AuthLogin = Loadable(lazy(() => import('pages/auth/login')));
+const PresenceLanding = Loadable(lazy(() => import('pages/landing')));
 const AuthForgotPassword = Loadable(lazy(() => import('pages/auth/forgot-password')));
 const AuthCheckMail = Loadable(lazy(() => import('pages/auth/check-mail')));
 const AuthResetPassword = Loadable(lazy(() => import('pages/auth/reset-password')));
@@ -18,17 +20,16 @@ const LoginRoutes = {
   path: '/',
   children: [
     {
-      path: '/',
+      index: true,
+      element: <PresenceLanding />
+    },
+    {
       element: (
         <GuestGuard>
           <CommonLayout />
         </GuestGuard>
       ),
       children: [
-        {
-          path: '/',
-          element: <AuthLogin />
-        },
         {
           path: 'login',
           element: <AuthLogin />
@@ -50,7 +51,8 @@ const LoginRoutes = {
           element: <AuthCodeVerification />
         }
       ]
-    }
+    },
+    { path: '*', element: <Navigate to="/" replace /> }
   ]
 };
 

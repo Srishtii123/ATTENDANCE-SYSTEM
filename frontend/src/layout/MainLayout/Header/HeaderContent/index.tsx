@@ -2,15 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Box, useMediaQuery, Typography, Drawer, IconButton } from '@mui/material';
 import { Theme } from '@mui/material/styles';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
-import { LogOut, ChevronDown, ChevronRight, Menu, Home, Settings, Users, FileText, ClipboardCheck, ShieldCheck, Moon, Sun } from 'lucide-react';
+import { LogOut, ChevronDown, ChevronRight, Menu, Home, Users, FileText, ClipboardCheck, ShieldCheck, Moon, Sun } from 'lucide-react';
 import styles from '../../../../styles/Navigation.module.css';
-import MegaMenuSection from './MegaMenuSection';
 import MobileSection from './MobileSection';
 import Profile from './Profile';
 import Localization from './Localization';
 import Notification from './Notification';
 import useConfig from 'hooks/useConfig';
-import { MenuOrientation, ThemeDirection, ThemeMode } from 'types/config';
+import { ThemeDirection, ThemeMode } from 'types/config';
 import { dispatch, useSelector } from 'store';
 import useAuth from 'hooks/useAuth';
 import { setSelectedApp } from 'store/reducers/customReducer/slice.menuSelectionSlice';
@@ -23,7 +22,6 @@ import PresenceBrand from '../../PresenceBrand';
 
 const LucideIcons = {
   Home,
-  Settings,
   Users,
   FileText,
   ClipboardCheck,
@@ -187,15 +185,13 @@ interface HeaderProps {
 const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const downLG = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'));
-  const { i18n, menuOrientation, mode, onChangeDirection, onChangeMode } = useConfig();
+  const { i18n, mode, onChangeDirection, onChangeMode } = useConfig();
   const location = useLocation();
   const { app } = useSelector((state) => state.menuSelectionSlice);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   // const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
-  const [isHovered, setIsHovered] = useState(false);
-  const megaMenu = useMemo(() => <MegaMenuSection />, []);
   const localization = useMemo(() => <Localization />, [i18n]);
 
   // const { logout } = useAuth();
@@ -204,18 +200,7 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
   const displayName = (user as any)?.name || (user as any)?.username || 'User';
 
   const navigate = useNavigate();
-  const handleHomeClick = () => {
-    if (app === 'attendance') {
-      navigate('/attendance/mark');
-      return;
-    }
-
-    if (app) {
-      navigate(`/${app}/dashboard`);
-    } else {
-      navigate('/dashboard');
-    }
-  };
+  const handleLauncherClick = () => navigate('/');
 
   const handleLogout = async () => {
     try {
@@ -311,19 +296,15 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
 
   return (
     <>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: '#f2f2f0' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, color: '#f2f2f0' }}>
         {downLG && <Button size="middle" onClick={handleDrawerToggle} shape="circle" icon={<Menu style={{ color: '#5DCAA5' }} />} />}
         {/* <img className="w-20 h-10" src={bayanatLogo} alt="logo" /> */}
         {downLG ? (
-          <IconButton onClick={handleHomeClick} sx={{ color: '#f2f2f0' }}>
+          <IconButton onClick={handleLauncherClick} aria-label="Open app launcher" title="Open app launcher" sx={{ color: '#f2f2f0' }}>
             <Home size={24} />
           </IconButton>
         ) : null}
       </Box>
-
-      {menuOrientation === MenuOrientation.HORIZONTAL && !downLG && (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}></Box>
-      )}
 
       {downLG && (
         <Drawer
@@ -390,15 +371,15 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
               }}
             >
                {/* ✅ NEW: user card */}
-              <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 font-bold text-emerald-300">
+              <Box sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1.5, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.05)', px: 1.5, py: 1 }}>
+                <Box sx={{ display: 'grid', width: 36, height: 36, placeItems: 'center', flexShrink: 0, borderRadius: '50%', bgcolor: 'rgba(16,185,129,0.2)', color: '#6ee7b7', fontWeight: 700 }}>
                   {displayName.charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-white">{displayName}</div>
-                  <div className="text-[11px] text-slate-400">Signed in</div>
-                </div>
-              </div>
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography noWrap sx={{ color: '#fff', fontSize: 13, fontWeight: 600 }}>{displayName}</Typography>
+                  <Typography sx={{ color: '#94a3b8', fontSize: 11 }}>Signed in</Typography>
+                </Box>
+              </Box>
               
               <Box
                 sx={{
@@ -420,10 +401,7 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
         </Drawer>
       )}
 
-      {downLG && <Box sx={{ width: '100%', ml: 1 }} />}
-
-      <div className="flex justify-end items-center w-full">
-        {megaMenu}
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: { xs: 0.25, lg: 1 }, flex: downLG ? '1 1 auto' : '0 1 auto', minWidth: 0, width: downLG ? 'auto' : '100%' }}>
         {!downLG && localization}
         <IconButton
           sx={{
@@ -441,24 +419,24 @@ const HeaderContent = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
         {!downLG && (
           <IconButton
             sx={{
-              backgroundColor: isHovered ? 'rgba(93,202,165,0.14)' : 'transparent',
+              color: '#f2f2f0',
+              backgroundColor: 'transparent',
               ':hover': {
                 backgroundColor: 'rgba(93,202,165,0.14)'
               }
             }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            aria-label="open profile"
-            onClick={handleHomeClick}
+            aria-label="Open app launcher"
+            title="Open app launcher"
+            onClick={handleLauncherClick}
           >
-            <Home size={'20px'} color={isHovered ? '#5DCAA5' : '#f2f2f0'} />
+            <Home size={20} color="#f2f2f0" />
           </IconButton>
         )}
         <Notification />
         <Help />
         {!downLG && <Profile />}
         {downLG && <MobileSection />}
-      </div>
+      </Box>
     </>
   );
 };

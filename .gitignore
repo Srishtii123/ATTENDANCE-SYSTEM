@@ -2,6 +2,7 @@
 node_modules
 /package-lock.json
 *.js
+!frontend/tailwind.config.js
 /build
 logs
 oracle

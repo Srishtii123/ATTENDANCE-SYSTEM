@@ -445,9 +445,9 @@ const AttendanceRequestsAdmin: React.FC = () => {
       </div>
 
       {/* Header Section */}
-      <div className="mt-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div className="attendance-page-heading-row">
         <h1 className={attendanceTitle}>Attendance Approvals</h1>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="attendance-approval-filters">
           <Input
             prefix={<SearchOutlined style={{ color: '#9ca3af' }} />}
             placeholder="Search employee…"

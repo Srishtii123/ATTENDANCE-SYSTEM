@@ -425,24 +425,22 @@ const AttendancePage = () => {
 
   const renderFilters = () => (
     <div
-      className={`w-full flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 transition-all duration-300 ${
-        showFilters ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 overflow-hidden'
-      } lg:max-h-none lg:opacity-100`}
+      className={`attendance-records-filter-row${showFilters ? ' attendance-filters-open' : ' attendance-filters-closed'}`}
     >
-      <div className="w-full lg:min-w-[300px] lg:max-w-[500px]">
+      <div className="attendance-date-range">
         <RangePicker
           value={[dayjs(dateRange[0]), dayjs(dateRange[1])]}
           onChange={handleDateRangeChange}
           style={{ width: '100%' }}
           size={windowWidth < 768 ? 'middle' : 'large'}
-          className="rounded-lg border border-gray-200"
+          className="attendance-date-picker"
           format="DD/MM/YYYY"
           allowClear={false}
           placeholder={['Start Date', 'End Date']}
         />
       </div>
 
-      <div className="flex items-center gap-2 justify-between lg:justify-end flex-wrap">
+      <div className="attendance-records-action-row">
         {windowWidth >= 768 && (
           <Tooltip title="Export to Excel">
             <Button
@@ -450,7 +448,7 @@ const AttendancePage = () => {
               type="primary"
               onClick={handleExport}
               loading={isFetching}
-              className="flex items-center gap-1"
+              className="attendance-primary-button"
               style={{ padding: '8px 16px', height: '40px' }}
             >
               Export
@@ -466,8 +464,8 @@ const AttendancePage = () => {
       <div className={attendancePageBackdrop} />
       <div className={attendanceShellInner}>
         <section className={attendanceHeaderCard}>
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3">
+          <div className="attendance-page-heading-row attendance-records-heading">
+            <div className="attendance-heading-identity">
               <div className={attendanceIconBox}>
                 <FileTextOutlined />
               </div>
@@ -476,7 +474,7 @@ const AttendancePage = () => {
                 <p className={attendanceSubtitle}>Review check-in and check-out events.</p>
               </div>
             </div>
-            <div className="rounded-xl border border-[#254239] bg-[rgba(93,202,165,0.1)] px-3 py-2 text-xs font-semibold text-[#6fe2bd]">
+            <div className="attendance-records-date-label">
               <CalendarOutlined className="mr-2" />
               {dayjs(dateRange[0]).format('DD MMM')} - {dayjs(dateRange[1]).format('DD MMM YYYY')}
             </div>
@@ -484,7 +482,7 @@ const AttendancePage = () => {
         </section>
 
         <section className={attendancePanel}>
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="attendance-records-toolbar">
         {windowWidth < 768 && (
           <Dropdown menu={{ items: mobileMenuItems }} placement="bottomRight" trigger={['click']}>
             <Button icon={<MenuOutlined />} type="text" size="middle" />
@@ -500,7 +498,7 @@ const AttendancePage = () => {
         </section>
 
         {windowWidth < 768 && (
-          <div className="fixed bottom-6 right-6 z-10">
+          <div className="attendance-mobile-quick-actions">
             <Tooltip title="Quick Actions">
               <Dropdown menu={{ items: mobileMenuItems }} placement="topRight" trigger={['click']}>
                 <Button type="primary" shape="circle" size="large" icon={<MenuOutlined />} className="shadow-lg" />

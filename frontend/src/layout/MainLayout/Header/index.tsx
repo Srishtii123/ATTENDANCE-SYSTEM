@@ -1,6 +1,6 @@
 import { ReactNode, useMemo } from 'react';
 import { useTheme } from '@mui/material/styles';
-import { AppBar, useMediaQuery, AppBarProps } from '@mui/material';
+import { AppBar, AppBarProps, Box, useMediaQuery } from '@mui/material';
 import AppBarStyled from './AppBarStyled';
 import HeaderContent from './HeaderContent';
 import { useSelector } from 'store';
@@ -21,7 +21,11 @@ const Header = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
   const headerContent = useMemo(() => <HeaderContent isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />, []);
 
   // const mainHeader: ReactNode = <Toolbar sx={{ minHeight: 28 }}>{headerContent}</Toolbar>;
-  const mainHeader: ReactNode = <div className="flex min-h-16 w-full items-center">{headerContent}</div>;
+  const mainHeader: ReactNode = (
+    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 64 }}>
+      {headerContent}
+    </Box>
+  );
 
   const appBar: AppBarProps = {
     className: 'ams-app-header',
@@ -33,6 +37,9 @@ const Header = ({ isCollapsed, setIsCollapsed }: HeaderProps) => {
       zIndex: 1200,
       width: { xs: '100%' },
       minHeight: 64,
+      height: 64,
+      boxSizing: 'border-box',
+      alignItems: 'center',
       px: { xs: 1, md: 2 },
       backgroundColor: '#111a2e',
       color: '#f7f9fc'

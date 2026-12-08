@@ -13,6 +13,7 @@ import {
   attendanceGridTheme,
   attendanceHeaderCard,
   attendancePageBackdrop,
+  attendanceShell,
   attendanceShellInner,
   attendanceTitle
 } from '../attendanceStyles';
@@ -373,18 +374,12 @@ const ProxyLogsAdmin = () => {
   };
 
   return (
-    <div
-      className="relative flex flex-col bg-[var(--ams-bg)] p-3 text-[var(--ams-text)] sm:p-4 lg:p-5"
-      style={{
-        height: windowWidth >= 768 ? 'calc(100vh - 145px)' : 'auto',
-        overflow: windowWidth >= 768 ? 'hidden' : 'visible'
-      }}
-    >
+    <div className={`${attendanceShell} attendance-proxy-page`}>
       <div className={attendancePageBackdrop} />
-      <div className={`${attendanceShellInner} w-full`}>
+      <div className={attendanceShellInner}>
       <section className={attendanceHeaderCard}>
       {/* Stats Cards */}
-      <Flex gap={windowWidth < 768 ? 4 : 8}>
+      <Flex className="attendance-proxy-stats" gap={windowWidth < 768 ? 4 : 8} wrap="wrap">
         {[
           { label: 'Total Proxy', value: stats.totalIncidents, color: '#cf1322', bg: '#fff1f0', icon: '!' },
           { label: 'Today', value: stats.reportedToday, color: '#1677ff', bg: '#e6f4ff', icon: 'T' },
@@ -415,8 +410,8 @@ const ProxyLogsAdmin = () => {
       </Flex>
 
       {/* Header Section */}
-      <div className="mt-3 flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div className="flex items-center">
+      <div className="attendance-page-heading-row attendance-proxy-heading">
+        <div className="attendance-heading-identity">
           <ExclamationCircleOutlined className="text-red-500 mr-2 text-lg" />
           {/* <h1 className="text-2xl font-semibold text-gray-800">Proxy Attendance Incidents</h1> */}
           <h1
@@ -431,7 +426,7 @@ const ProxyLogsAdmin = () => {
             {total} Total
           </Tag>
         </div>
-        <div className="flex space-x-2">
+        <div className="attendance-page-actions">
           <Button size="small" icon={<DownloadOutlined />} onClick={handleExport} disabled={!proxyLogs.length}>
             Export
           </Button>

@@ -207,8 +207,8 @@ const EmployeeListing = () => {
       <div className={attendancePageBackdrop} />
       <div className={attendanceShellInner}>
       <section className={attendanceHeaderCard}>
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div className="flex items-center gap-3">
+      <div className="attendance-page-heading-row attendance-employee-heading">
+        <div className="attendance-heading-identity">
           <div className={attendanceIconBox}>
             <TeamOutlined />
           </div>
@@ -222,7 +222,8 @@ const EmployeeListing = () => {
           color="primary"
           variant="contained"
           onClick={() => toggleEmployeeFormPopup()}
-          style={{ borderRadius: '8px', padding: '7px 14px', backgroundColor: '#082a89' }}
+          className="attendance-primary-button"
+          style={{ borderRadius: '10px', padding: '7px 14px' }}
         >
           Register Employee
         </Button>

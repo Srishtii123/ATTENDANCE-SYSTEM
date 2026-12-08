@@ -18,6 +18,7 @@ import {
 import Webcam from 'react-webcam';
 import attendanceServiceInstance from 'service/Attendance/Service.attendance';
 import './attendanceTerminal.css';                        
+import '../attendanceWorkspace.css';
 import { useTheme } from '@mui/material/styles';
 
 // MANUAL REQUEST MODAL
@@ -518,16 +519,16 @@ const LiveClock = () => {
   const ss = String(now.getSeconds()).padStart(2, '0');
   const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return (
-    <div>
-      <p className="text-base font-medium text-[var(--mute)] sm:text-lg">{greeting}</p>
-      <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-        <span className="text-[64px] font-bold leading-none tracking-tight sm:text-[88px] xl:text-[104px]">
+    <div className="attendance-dashboard__clock">
+      <p className="attendance-dashboard__eyebrow">{greeting}</p>
+      <div className="attendance-dashboard__clock-time">
+        <span className="attendance-dashboard__clock-main">
           {hh}:{mm}
         </span>
-        <span className="text-xl font-semibold text-[var(--mute)] sm:text-3xl">{ss}</span>
-        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-500 sm:text-sm">{h >= 12 ? 'PM' : 'AM'}</span>
+        <span className="attendance-dashboard__clock-seconds">{ss}</span>
+        <span className="attendance-dashboard__clock-ampm">{h >= 12 ? 'PM' : 'AM'}</span>
       </div>
-      <p className="mt-2 text-sm text-[var(--mute)] sm:text-base">{date}</p>
+      <p className="attendance-dashboard__clock-date">{date}</p>
     </div>
   );
 };
@@ -1299,50 +1300,50 @@ const AttendanceMarking = () => {
 
 
       return (
-    <div className="min-h-[calc(100dvh-120px)]">
-      <div style={themeVars} className="mx-auto w-full max-w-[1280px] p-3 text-[var(--ink)] sm:p-5 lg:p-6">
-        <div className="grid gap-4 lg:grid-cols-12">
+    <div className="attendance-dashboard">
+      <div style={themeVars} className="attendance-dashboard__inner">
+        <div className="attendance-dashboard__grid">
           {/* HERO */}
-          <section className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-8 lg:col-span-7 lg:min-h-[560px]">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400" />
-            <ScanOutlined className="pointer-events-none absolute -right-6 -top-6 text-[180px] text-emerald-500 opacity-[0.07]" />
+          <section className="attendance-dashboard__hero">
+            <div className="attendance-dashboard__accent" />
+            <ScanOutlined className="attendance-dashboard__decoration" />
 
-            <div className="relative flex items-center justify-between gap-3">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mute)]">Face Attendance</span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--soft)] px-3 py-1 text-xs font-semibold">
-                <span className={`h-2 w-2 rounded-full ${terminalState.dot}`} />
+            <div className="attendance-dashboard__meta">
+              <span className="attendance-dashboard__eyebrow">Face Attendance</span>
+              <span className={`attendance-dashboard__status attendance-dashboard__status--${status}`}>
+                <span className="attendance-dashboard__dot" />
                 {terminalState.label}
               </span>
             </div>
 
-            <div className="relative">
+            <div>
               <LiveClock />
             </div>
 
-            <div className="relative grid gap-3">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="attendance-dashboard__action-area">
+              <div className="attendance-dashboard__actions">
                 <button
                   onClick={() => handleActionClick('check-in')}
-                  className="flex min-h-[128px] flex-col justify-between rounded-2xl bg-emerald-600 p-4 text-left text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:min-h-[168px] sm:p-5"
+                  className="attendance-dashboard__action attendance-dashboard__action--check-in"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-xl">
+                  <span className="attendance-dashboard__action-icon">
                     <ArrowRightOutlined />
                   </span>
                   <span>
-                    <span className="block text-xl font-bold sm:text-2xl">Check In</span>
-                    <span className="block text-xs text-white/80 sm:text-sm">Start your shift</span>
+                    <strong>Check In</strong>
+                    <small>Start your shift</small>
                   </span>
                 </button>
                 <button
                   onClick={() => handleActionClick('check-out')}
-                  className="flex min-h-[128px] flex-col justify-between rounded-2xl bg-blue-600 p-4 text-left text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 sm:min-h-[168px] sm:p-5"
+                  className="attendance-dashboard__action attendance-dashboard__action--check-out"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-xl">
+                  <span className="attendance-dashboard__action-icon">
                     <ArrowLeftOutlined />
                   </span>
                   <span>
-                    <span className="block text-xl font-bold sm:text-2xl">Check Out</span>
-                    <span className="block text-xs text-white/80 sm:text-sm">End your shift</span>
+                    <strong>Check Out</strong>
+                    <small>End your shift</small>
                   </span>
                 </button>
               </div>
@@ -1352,64 +1353,63 @@ const AttendanceMarking = () => {
                   setManualRequestReason('');
                   setShowManualRequest(true);
                 }}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3 text-left transition hover:border-amber-400/60"
+                className="attendance-dashboard__manual"
               >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
+                <span className="attendance-dashboard__manual-label">
+                  <span className="attendance-dashboard__manual-icon">
                     <FormOutlined />
                   </span>
                   <span>
-                    <span className="block text-sm font-semibold">Face scan not working?</span>
-                    <span className="block text-xs text-[var(--mute)]">Submit a manual request for HR review</span>
+                    <strong>Face scan not working?</strong>
+                    <small>Submit a manual request for HR review</small>
                   </span>
                 </span>
-                <ArrowRightOutlined className="text-[var(--mute)]" />
+                <ArrowRightOutlined />
               </button>
             </div>
           </section>
 
           {/* RIGHT COLUMN */}
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            <section className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
-              <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="attendance-dashboard__side">
+            <section className="attendance-dashboard__card">
+              <div className="attendance-dashboard__card-heading">
                 <div>
-                  <h2 className="text-lg font-bold">Today at a glance</h2>
-                  <p className="text-xs text-[var(--mute)]">Live accuracy and request load</p>
+                  <h2>Today at a glance</h2>
+                  <p>Live accuracy and request load</p>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${
-                    performanceSummary ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'
+                  className={`attendance-dashboard__connection ${
+                    performanceSummary ? 'attendance-dashboard__connection--online' : 'attendance-dashboard__connection--checking'
                   }`}
                 >
                   {performanceSummary ? 'Online' : 'Checking'}
                 </span>
               </div>
-              <div className="grid grid-cols-6 gap-3">
+              <div className="attendance-dashboard__stats">
                 {[
-                  { label: 'Scans', value: performanceSummary?.todayEvents ?? '—', span: 'col-span-3', dot: 'bg-blue-500', big: true },
-                  { label: 'Pending', value: performanceSummary?.pendingRequests ?? '—', span: 'col-span-3', dot: 'bg-amber-500', big: true },
-                  { label: 'Avg Conf.', value: performanceSummary?.avgConfidence ? `${performanceSummary.avgConfidence}%` : '—', span: 'col-span-2', dot: 'bg-emerald-500' },
-                  { label: 'Coverage', value: performanceSummary?.coveragePercent != null ? `${performanceSummary.coveragePercent}%` : '—', span: 'col-span-2', dot: 'bg-violet-500' },
-                  { label: 'Proxy', value: performanceSummary?.todayProxyLogs ?? '—', span: 'col-span-2', dot: 'bg-red-500' }
+                  { label: 'Scans', value: performanceSummary?.todayEvents ?? '—', big: true },
+                  { label: 'Pending', value: performanceSummary?.pendingRequests ?? '—', big: true },
+                  { label: 'Avg Conf.', value: performanceSummary?.avgConfidence ? `${performanceSummary.avgConfidence}%` : '—' },
+                  { label: 'Coverage', value: performanceSummary?.coveragePercent != null ? `${performanceSummary.coveragePercent}%` : '—' },
+                  { label: 'Proxy', value: performanceSummary?.todayProxyLogs ?? '—' }
                 ].map((s) => (
-                  <div key={s.label} className={`${s.span} rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-3 sm:p-4`}>
-                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--mute)] sm:text-[11px]">
-                      <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
+                  <div key={s.label} className={`attendance-dashboard__stat${s.big ? ' attendance-dashboard__stat--wide' : ''}`}>
+                    <div className="attendance-dashboard__stat-label">
                       {s.label}
                     </div>
-                    <div className={`mt-1.5 font-bold tabular-nums ${s.big ? 'text-3xl' : 'text-xl'}`}>{s.value}</div>
+                    <div className="attendance-dashboard__stat-value">{s.value}</div>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="flex-1 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5">
-              <h2 className="text-lg font-bold">How it works</h2>
-              <ol className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            <section className="attendance-dashboard__card attendance-dashboard__how">
+              <h2>How it works</h2>
+              <ol className="attendance-dashboard__steps">
                 {['Pick Check In or Check Out', 'Look at the camera, it captures automatically', 'Auto-confirmed in 3 seconds'].map((t, i) => (
-                  <li key={t} className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-sm font-bold text-emerald-500">{i + 1}</span>
-                    <span className="text-sm font-medium">{t}</span>
+                  <li key={t}>
+                    <span className="attendance-dashboard__step-number">{i + 1}</span>
+                    <span>{t}</span>
                   </li>
                 ))}
               </ol>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styles from '../../../styles/Navigation.module.css';
-import { LogOut, ChevronDown, ChevronRight, Menu, Home, Settings, Users, FileText, ClipboardCheck, ShieldCheck } from 'lucide-react';
+import { LogOut, ChevronDown, ChevronRight, Menu, Home, Users, FileText, ClipboardCheck, ShieldCheck } from 'lucide-react';
 import { dispatch, useSelector } from 'store';
 import { setSelectedApp } from 'store/reducers/customReducer/slice.menuSelectionSlice';
 import { getPathNameList } from 'utils/functions';
@@ -22,7 +22,6 @@ interface MenuItem {
 
 const LucideIcons = {
   Home,
-  Settings,
   Users,
   FileText,
   ClipboardCheck,
@@ -54,8 +53,7 @@ const MenuItemComponent: React.FC<{
   isCollapsed: boolean;
   activeItemId: string | null;
   setActiveItemId: (id: string | null) => void;
-  setIsCollapsed: (value: boolean) => void;
-}> = ({ item, isCollapsed, activeItemId, setActiveItemId, setIsCollapsed }) => {
+}> = ({ item, isCollapsed, activeItemId, setActiveItemId }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const location = useLocation();
 
@@ -114,7 +112,6 @@ const MenuItemComponent: React.FC<{
                 isCollapsed={isCollapsed}
                 activeItemId={activeItemId}
                 setActiveItemId={setActiveItemId}
-                setIsCollapsed={setIsCollapsed}
               />
             ))}
           </ul>
@@ -166,7 +163,6 @@ const MenuItemComponent: React.FC<{
             isCollapsed={isCollapsed}
             activeItemId={activeItemId}
             setActiveItemId={setActiveItemId}
-            setIsCollapsed={setIsCollapsed}
           />
         ))}
       </>
@@ -177,13 +173,11 @@ const MenuItemComponent: React.FC<{
 };
 
 interface NavigationProps {
-  isMobile?: boolean;
-  onClose?: () => void;
   setIsCollapsed?: (value: boolean) => void;
   isCollapsed?: boolean;
 }
 
-const Navigation = ({ onClose, isCollapsed, setIsCollapsed }: NavigationProps) => {
+const Navigation = ({ isCollapsed, setIsCollapsed }: NavigationProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, user } = useAuth();
@@ -191,16 +185,7 @@ const Navigation = ({ onClose, isCollapsed, setIsCollapsed }: NavigationProps) =
   // const [isCollapsed, setIsCollapsed] = useState(isMobile);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
-  const [, setWindowWidth] = useState(window.innerWidth);
   const { isMobile } = useScreenSize();
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   useEffect(() => {
     const pathNameList = getPathNameList(location.pathname);
@@ -284,7 +269,6 @@ const Navigation = ({ onClose, isCollapsed, setIsCollapsed }: NavigationProps) =
               isCollapsed={isCollapsed ?? true}
               activeItemId={activeItemId}
               setActiveItemId={setActiveItemId}
-              setIsCollapsed={setIsCollapsed ?? (() => {})}
             />
           ))}
         </ul>

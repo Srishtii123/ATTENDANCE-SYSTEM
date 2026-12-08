@@ -18,7 +18,13 @@ const GuestGuard = ({ children }: GuardProps) => {
 
   useEffect(() => {
     if (!!isLoggedIn) {
-      navigate(location?.state?.from ? location?.state?.from : APP_DEFAULT_PATH, {
+      const requestedPath = location?.state?.from;
+      const destination =
+        typeof requestedPath === 'string' && requestedPath.startsWith('/') && !requestedPath.startsWith('//')
+          ? requestedPath
+          : APP_DEFAULT_PATH;
+
+      navigate(destination, {
         state: {
           from: ''
         },

@@ -3,7 +3,7 @@ import { NavItemType } from 'types/menu';
 export const attendanceMenuTree: NavItemType[] = [
   {
     id: 'attendance',
-    title: 'ATTENDANCE',
+    title: 'WORKSPACE',
     type: 'group',
     url_path: 'attendance',
     children: [

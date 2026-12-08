@@ -21,9 +21,9 @@ const AuthGuard = ({ children }: GuardProps) => {
 
   useEffect(() => {
     if (!isLoggedIn) {
-      navigate('login', {
+      navigate('/login', {
         state: {
-          from: pathName[pathName.length - 1]
+          from: `${location.pathname}${location.search}${location.hash}`
         },
         replace: true
       });
